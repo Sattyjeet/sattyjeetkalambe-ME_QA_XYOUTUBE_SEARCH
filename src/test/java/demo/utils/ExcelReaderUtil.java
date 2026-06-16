@@ -1,50 +1,48 @@
 package demo.utils;
 
-
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-
 import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class ExcelReaderUtil {
+    private static final Logger logger = Logger.getLogger(ExcelReaderUtil.class.getName());
 
     public static Object[][] readExcelData(String fileName) {
         try {
-            System.out.println("Reading data");
+            logger.info("Reading data from Excel file");
             InputStream file = new DataInputStream(new FileInputStream(fileName));
             Workbook workbook = new XSSFWorkbook(file);
-            Sheet sheet = workbook.getSheetAt(0); // read the first sheet
+            Sheet sheet = workbook.getSheetAt(0);
 
             List<Object[]> records = new ArrayList<>();
-            int rowNum = sheet.getFirstRowNum() + 1; // Skip the header row
+            int rowNum = sheet.getFirstRowNum() + 1;
             int totalRows = findLastNonBlankRow(sheet);
 
             for (int i = rowNum; i <= totalRows; i++) {
                 Row row = sheet.getRow(i);
                 List<Object> columns = new ArrayList<>();
-                
-                // for (int j = row.getFirstCellNum(); j < findLastNonBlankColumn(row); j++) {
+
                 Cell cell = row.getCell(0);
                 columns.add(getCellValue(cell));
-                // }
-                
+
                 records.add(columns.toArray());
             }
 
             workbook.close();
-            System.out.println("Here is the data: "+records.toString());
+            logger.info("Data read successfully: " + records.toString());
             return records.toArray(new Object[0][]);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.severe("Error reading Excel: " + e.getMessage());
             return null;
         }
     }
-    // Find the last non-blank row in a sheet
+
     public static int findLastNonBlankRow(Sheet sheet) {
         int lastNonBlankRowNum = -1;
         if (sheet != null) {
@@ -58,7 +56,6 @@ public class ExcelReaderUtil {
         return lastNonBlankRowNum;
     }
 
-    // Find the last non-blank column in a given row
     public static int findLastNonBlankColumn(Row row) {
         int lastNonBlankColumnNum = -1;
         if (row != null) {
@@ -72,7 +69,6 @@ public class ExcelReaderUtil {
         return lastNonBlankColumnNum;
     }
 
-    // Helper method to determine if a row is blank
     private static boolean isRowBlank(Row row) {
         for (int cellNum = row.getFirstCellNum(); cellNum < row.getLastCellNum(); cellNum++) {
             Cell cell = row.getCell(cellNum, Row.MissingCellPolicy.RETURN_BLANK_AS_NULL);
@@ -82,7 +78,7 @@ public class ExcelReaderUtil {
         }
         return true;
     }
-    
+
     private static Object getCellValue(Cell cell) {
         switch (cell.getCellType()) {
             case STRING:
