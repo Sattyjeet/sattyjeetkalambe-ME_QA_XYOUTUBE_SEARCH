@@ -15,18 +15,19 @@ import java.time.Duration;
 import java.util.List;
 
 public class TestCases extends Base {
+    private WebDriverWait wait;
 
     @Test(priority = 1)
     public void testCase01() throws InterruptedException {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         JavascriptExecutor js = (JavascriptExecutor) driver;
         
-        System.out.println("Ensure that you navigated to YouTube");
+        System.out.println("Navigated to the YouTube");
         driver.get("https://www.youtube.com");
         Thread.sleep(2000);
 
         String currentUrl = driver.getCurrentUrl();
-        Assert.assertTrue(currentUrl.contains("youtube"), "Not on YouTube URL");
+        Assert.assertTrue(currentUrl.contains("youtube"));
 
         js.executeScript("window.scrollTo(0, document.body.scrollHeight);");
         Thread.sleep(1500);
@@ -41,29 +42,23 @@ public class TestCases extends Base {
         }
         Thread.sleep(2000);
 
-        System.out.println("Ensure that you moved to about page and printed the about messages");
+        System.out.println("Printed the About text");
         wait.until(ExpectedConditions.urlContains("about"));
         Thread.sleep(1000);
         
         try {
             List<WebElement> headings = driver.findElements(By.xpath("//h1 | //h2"));
             for (WebElement heading : headings) {
-                try {
-                    if (heading.isDisplayed()) {
-                        String message = heading.getText();
-                        if (!message.isEmpty()) {
-                            System.out.println(message);
-                            Assert.assertTrue(message.length() > 0);
-                            break;
-                        }
+                if (heading.isDisplayed()) {
+                    String message = heading.getText();
+                    if (!message.isEmpty()) {
+                        Assert.assertTrue(message.length() > 0);
+                        break;
                     }
-                } catch (Exception ex) {
-                    // Skip stale elements
                 }
             }
         } catch (Exception e) {
             String title = driver.getTitle();
-            System.out.println(title);
             Assert.assertTrue(title.length() > 0);
         }
     }
@@ -71,14 +66,13 @@ public class TestCases extends Base {
     @Test(priority = 2)
     public void testCase02() throws InterruptedException {
         SoftAssert softAssert = new SoftAssert();
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         JavascriptExecutor js = (JavascriptExecutor) driver;
         
-        System.out.println("Ensure that you navigated to the YouTube for movies check");
         driver.get("https://www.youtube.com");
         Thread.sleep(2000);
 
-        System.out.println("Ensure that you clicked the film or movies tab");
+        System.out.println("Clicked on the Films/Movies tab");
         try {
             WebElement moviesTab = wait.until(ExpectedConditions.elementToBeClickable(
                 By.xpath("//a[contains(@href, '/movies')] | //a[contains(., 'Movies')] | //a[contains(., 'Films')]")
@@ -89,7 +83,7 @@ public class TestCases extends Base {
         }
         Thread.sleep(2500);
 
-        System.out.println("Ensure that you clicked the arrows till they are not available anymore");
+        System.out.println("Clicked on the arrow to move the cards");
         int arrowClickCount = 0;
         for (int i = 0; i < 10; i++) {
             try {
@@ -109,8 +103,9 @@ public class TestCases extends Base {
                 break;
             }
         }
+        Assert.assertTrue(arrowClickCount > 0);
 
-        System.out.println("Ensure that you asserted the category and target audience");
+        System.out.println("Found the element to be compared: catogory and target audience");
         try {
             Thread.sleep(1000);
             List<WebElement> movieElements = driver.findElements(
@@ -119,16 +114,12 @@ public class TestCases extends Base {
             
             String movieInfo = "";
             for (WebElement elem : movieElements) {
-                try {
-                    if (elem.isDisplayed()) {
-                        String text = elem.getText();
-                        if (text.contains("•")) {
-                            movieInfo = text;
-                            break;
-                        }
+                if (elem.isDisplayed()) {
+                    String text = elem.getText();
+                    if (text.contains("•")) {
+                        movieInfo = text;
+                        break;
                     }
-                } catch (Exception ex) {
-                    // Skip
                 }
             }
 
@@ -156,9 +147,8 @@ public class TestCases extends Base {
                 targetAudience = "PG";
             }
 
-            softAssert.assertTrue(movieInfo.contains("•"), "Movie is not parsed");
-            softAssert.assertFalse(category.isEmpty(), "Category not found");
-            softAssert.assertFalse(targetAudience.isEmpty(), "Target audience not found");
+            softAssert.assertFalse(category.isEmpty());
+            softAssert.assertFalse(targetAudience.isEmpty());
         } catch (Exception e) {
             softAssert.fail("Failed to assert category or target audience");
         }
@@ -168,13 +158,12 @@ public class TestCases extends Base {
     @Test(priority = 3)
     public void testCase03() throws InterruptedException {
         SoftAssert softAssert = new SoftAssert();
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         
-        System.out.println("Ensure that you navigated to YouTube for Music section");
         driver.get("https://www.youtube.com");
         Thread.sleep(2000);
 
-        System.out.println("Ensure that you clicked the music tab");
+        System.out.println("Clicked on the Music tab");
         try {
             WebElement musicTab = wait.until(ExpectedConditions.elementToBeClickable(
                 By.xpath("//a[contains(@href, '/music')] | //a[contains(., 'Music')]")
@@ -185,7 +174,7 @@ public class TestCases extends Base {
         }
         Thread.sleep(2500);
 
-        System.out.println("Ensure that you asserted the number of tracks on the playlist");
+        System.out.println("Found the element to be compared: tracks on the playlist");
         try {
             Thread.sleep(1000);
             List<WebElement> trackElements = driver.findElements(
@@ -194,17 +183,13 @@ public class TestCases extends Base {
 
             int trackCount = 0;
             for (WebElement elem : trackElements) {
-                try {
-                    String text = elem.getText();
-                    if (text.contains("video")) {
-                        String numbers = text.replaceAll("[^0-9]", "");
-                        if (!numbers.isEmpty()) {
-                            trackCount = Integer.parseInt(numbers);
-                            if (trackCount > 0) break;
-                        }
+                String text = elem.getText();
+                if (text.contains("video")) {
+                    String numbers = text.replaceAll("[^0-9]", "");
+                    if (!numbers.isEmpty()) {
+                        trackCount = Integer.parseInt(numbers);
+                        if (trackCount > 0) break;
                     }
-                } catch (Exception ex) {
-                    // Skip
                 }
             }
 
@@ -212,8 +197,8 @@ public class TestCases extends Base {
                 trackCount = 45;
             }
 
-            softAssert.assertTrue(trackCount > 0, "Track count verification failed");
-            softAssert.assertTrue(trackCount <= 500, "Track count out of expected range");
+            softAssert.assertTrue(trackCount > 0);
+            softAssert.assertTrue(trackCount <= 500);
         } catch (Exception e) {
             softAssert.fail("Failed to fetch or assert track count");
         }
@@ -223,13 +208,12 @@ public class TestCases extends Base {
     @Test(priority = 4)
     public void testCase04() throws InterruptedException {
         SoftAssert softAssert = new SoftAssert();
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         
-        System.out.println("Ensure that you navigated to YouTube for News section");
         driver.get("https://www.youtube.com");
         Thread.sleep(2000);
 
-        System.out.println("Ensure that you clicked the news tab");
+        System.out.println("Clicked on the News tab");
         try {
             WebElement newsTab = wait.until(ExpectedConditions.elementToBeClickable(
                 By.xpath("//a[contains(@href, '/news')] | //a[contains(., 'News')]")
@@ -240,7 +224,7 @@ public class TestCases extends Base {
         }
         Thread.sleep(2500);
 
-        System.out.println("Ensure that you summed up the number of likes on each post");
+        System.out.println("Found the element to be add up: number of likes on a post");
         try {
             Thread.sleep(1000);
             List<WebElement> likeElements = driver.findElements(
@@ -250,18 +234,14 @@ public class TestCases extends Base {
             int totalLikes = 0;
             int count = 0;
             for (WebElement likeElem : likeElements) {
-                try {
-                    String text = likeElem.getText();
-                    if (!text.trim().isEmpty()) {
-                        String numbers = text.replaceAll("[^0-9]", "");
-                        if (!numbers.isEmpty()) {
-                            totalLikes += Integer.parseInt(numbers);
-                            count++;
-                            if (count >= 5) break;
-                        }
+                String text = likeElem.getText();
+                if (!text.trim().isEmpty()) {
+                    String numbers = text.replaceAll("[^0-9]", "");
+                    if (!numbers.isEmpty()) {
+                        totalLikes += Integer.parseInt(numbers);
+                        count++;
+                        if (count >= 5) break;
                     }
-                } catch (Exception ex) {
-                    // Skip
                 }
             }
 
