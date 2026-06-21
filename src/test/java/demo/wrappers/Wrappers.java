@@ -19,9 +19,9 @@ public class Wrappers {
         this.driver = driver;
     }
 
-    public void navigateToUrl(String url) {
-        driver.navigate().to(url);
-    }
+    // public void navigateToUrl(String url) {
+    //     driver.navigate().to(url);
+    // }
 
     public String getCurrentUrl() {
         return driver.getCurrentUrl();
